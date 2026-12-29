@@ -11,6 +11,7 @@ import {
   orderBy,
   updateDoc,
   serverTimestamp,
+  where,
 } from "firebase/firestore";
 
 import { generateSupplierDocument } from "../lib/supplierDocuments";
@@ -915,9 +916,27 @@ function Dashboard({ user, onLogout, onOpenProfile,  onOpenParts,onSubscribe, })
         throw new Error("User is not signed in.");
       }
 
+      // try {
+      //   await updateDoc(
+      //     doc(db, "Suppliers", user.uid, "parts_requests", id),
+      //     {
+      //       status: updates.status,
+      //       notes: updates.notes,
+      //       updatedAt: serverTimestamp(),
+      //     }
+      //   );
+
       try {
-        await updateDoc(
+                await updateDoc(
           doc(db, "Suppliers", user.uid, "parts_requests", id),
+          {
+            status: updates.status,
+            notes: updates.notes,
+            updatedAt: serverTimestamp(),
+          }
+        );
+        await updateDoc(
+          doc(db, "PartsOrders", id),
           {
             status: updates.status,
             notes: updates.notes,
@@ -942,12 +961,17 @@ function Dashboard({ user, onLogout, onOpenProfile,  onOpenParts,onSubscribe, })
       return;
     }
 
-    const requestsRef = collection(
-      db,
-      "Suppliers",
-      user.uid,
-      "parts_requests"
+    // const requestsRef = collection(
+    //   db,
+    //   "Suppliers",
+    //   user.uid,
+    //   "parts_requests"
+    // );
+    const requestsRef = query(
+      collection(db, "PartsOrders"),
+      where("supplierId", "==", user.uid)
     );
+
 
     // Initially read the collection without orderBy.
     // This avoids excluding documents that do not have "timestamp".
