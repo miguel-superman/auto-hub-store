@@ -184,7 +184,7 @@ exports.partsApi = onRequest(
     region: "us-central1",
     maxInstances: 10,
     cors: [
-      "http://localhost:3000",
+      // "http://localhost:3000",
       "https://auto-hub-store.web.app",
       "https://auto-hub-store.firebaseapp.com",
     ],
@@ -461,7 +461,7 @@ exports.partsApi = onRequest(
 
       // POST /v1/orders
       if (req.method === "POST" && path === "/v1/orders") {
-        const { supplierId, items, vehicle,chassisNumber,engineNumber, notes } = req.body || {};
+        const { supplierId, items, vehicle,chassisNumber,engineNumber, notes , currency } = req.body || {};
 
         if (
           typeof supplierId !== "string" ||
@@ -566,7 +566,7 @@ exports.partsApi = onRequest(
           engineNumber: engineNumber || null,
           notes: typeof notes === "string" ? notes.slice(0, 1000) : "",
           total,
-          currency: "JMD",
+          currency: currency || "JMD",
           status: "Pending",
           createdAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
@@ -614,6 +614,7 @@ exports.partsApi = onRequest(
         description,
         quantity,
         notes,
+        currency,
       } = req.body || {};
 
       // Validate required fields.
@@ -711,7 +712,7 @@ exports.partsApi = onRequest(
 
         notes: safeNotes,
         total: null,
-        currency: "JMD",
+        currency: currency || "JMD",
         status: "Pending",
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),

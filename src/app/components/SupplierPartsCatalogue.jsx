@@ -84,6 +84,7 @@ const EMPTY_FORM = {
   vehicleModels: "",
   vehicleYears: "",
   quantityAvailable: "0",
+  price: "0.00",
   compatibilityNotes: "",
 };
 
@@ -191,6 +192,7 @@ export default function SupplierPartsCatalogue({
     setEditingId(part.id);
     setForm({
       partName: part.partName || "",
+      price: String(part.price ?? ""),
       category: part.category || "",
       brand: part.brand || "",
       customBrand: "",
@@ -221,6 +223,11 @@ export default function SupplierPartsCatalogue({
       ? form.customBrand.trim()
       : form.brand;
     const quantityAvailable = Number(form.quantityAvailable);
+    const price = Number(form.price);
+    if (!Number.isFinite(price) || price < 0) {
+      toast.error("Enter a valid price greater than or equal to zero.");
+      return;
+    }
 
     if (!partName || !category || !brand) {
       toast.error("Enter the part name, category, and brand.");
@@ -494,6 +501,19 @@ export default function SupplierPartsCatalogue({
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="price">Price (JMD) *</Label>
+                  <Input
+                    id="price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.price}
+                    onChange={(event) => updateField("price", event.target.value)}
+                    placeholder="Enter selling price"
+                    required
+                  />
+                </div>
+                {/* <div className="space-y-2">
                   <Label htmlFor="price">Price *</Label>
                   <Input
                     id="price"
@@ -504,7 +524,7 @@ export default function SupplierPartsCatalogue({
                     onChange={(event) => updateField("price", event.target.value)}
                     required
                   />
-                </div>
+                </div> */}
               </div>
 
               <div className="space-y-2">
